@@ -1,0 +1,24 @@
+{
+  "name": "mindlevel",
+  "version": "1.0.0",
+  "description": "MINDLEVEL – Unified Intelligence Training Game & Cognitive Telemetry Platform",
+  "main": "server/index.js",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "node server/index.js",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "test": "node server/tests/engine.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "concurrently": "^9.1.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

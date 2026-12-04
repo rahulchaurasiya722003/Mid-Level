@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "installCommand": "npm install && npm --prefix client install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "server/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js?__ml_path=$1" },
+    { "source": "/((?!api|assets|images).*)", "destination": "/index.html" }
+  ]
+}
