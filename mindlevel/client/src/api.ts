@@ -1,5 +1,12 @@
 import type { UserProfile } from './types';
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+
+function buildApiUrl(path: string): string {
+  if (!API_BASE_URL) return path;
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 const TOKEN_KEY = 'mindlevel_auth_token';
 let cachedUser: UserProfile | null = null;
 
@@ -68,7 +75,7 @@ async function request<T>(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(buildApiUrl(path), { ...options, headers });
   const data = await res.json().catch(() => ({}));
 
   if (res.status === 401 && !isAuthEndpoint) {
@@ -151,7 +158,7 @@ export const api = {
     }),
   logout: async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch(buildApiUrl('/api/auth/logout'), { method: 'POST' });
     } catch {
       // ignore network error on stateless logout
     }

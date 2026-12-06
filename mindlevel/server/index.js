@@ -7,6 +7,12 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+// Load .env from mindlevel/ when running locally without --env-file
+const localEnvPath = path.resolve(__dirname, '..', '.env');
+if (typeof process.loadEnvFile === 'function' && fs.existsSync(localEnvPath)) {
+  process.loadEnvFile(localEnvPath);
+}
+
 const { db } = require('./db');
 const {
   DIFFICULTY_TIERS,
@@ -23,7 +29,11 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.MINDLEVEL_JWT_SECRET || 'mindlevel-dev-secret-key-2026';
 
-app.use(cors());
+const corsOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+app.use(cors(corsOrigins.length ? { origin: corsOrigins } : undefined));
 app.use(express.json());
 
 // Lightweight gzip compression for JSON API payloads > 1 KB
@@ -1097,6 +1107,10 @@ if (fs.existsSync(distDir)) {
       return res.type('html').send(indexHtmlContent);
     }
     return next();
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({ ok: true, service: 'mindlevel-api', health: '/api/health' });
   });
 }
 
